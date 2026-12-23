@@ -5,8 +5,6 @@
     <version>${revision}</version>
     <packaging>pom</packaging>
     <modules>
-        <module>fall_effect_interface</module>
-        <module>fall_effect</module>
         <module>lootchest</module>
     </modules>
     <name>LootChest</name>

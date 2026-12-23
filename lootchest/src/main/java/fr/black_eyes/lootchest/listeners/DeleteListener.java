@@ -9,7 +9,6 @@ import java.util.Objects;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
-import org.bukkit.block.Container;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
@@ -24,6 +23,7 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 import fr.black_eyes.lootchest.BungeeChannel;
@@ -149,7 +149,7 @@ public class DeleteListener implements Listener  {
 				return;
 			}
 			e.setCancelled(true);
-			Container container = (Container) block.getState();
+			InventoryHolder container = (InventoryHolder) block.getState();
 			// drop all items on the ground
 			for(ItemStack item : container.getInventory().getContents()) {
 				if(item != null && item.getType() != Material.AIR) {

@@ -4,9 +4,8 @@ import java.lang.reflect.InvocationTargetException;
 import java.sql.Timestamp;
 import java.util.*;
 
-import eu.decentsoftware.holograms.api.DecentHolograms;
-import eu.decentsoftware.holograms.plugin.DecentHologramsPlugin;
 import fr.black_eyes.lootchest.commands.SubCommand;
+import fr.black_eyes.lootchest.falleffect.PacketEventsRuntime;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.plugin.PluginManager;
@@ -14,6 +13,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 import fr.black_eyes.lootchest.commands.CommandHandler;
 import fr.black_eyes.lootchest.listeners.DeleteListener;
+import fr.black_eyes.lootchest.listeners.PacketEventsNoticeListener;
 import fr.black_eyes.lootchest.listeners.UiListener;
 import fr.black_eyes.lootchest.particles.Particle;
 import fr.black_eyes.lootchest.ui.UiHandler;
@@ -38,17 +38,25 @@ public class Main extends SimpleJavaPlugin {
 	@Getter @Setter private static Main instance;
 	@Getter private LootChestUtils utils;
 	@Getter private boolean useArmorStands;
-	@Getter private DecentHologramsPlugin hologramPlugin;
-	@Getter private DecentHolograms hologramImpl;
 	@Getter private UiHandler uiHandler;
 	private static int version = 0;
 	
 
 	@Override
+	public void onLoad() {
+		super.onLoad();
+		PacketEventsRuntime.load(this);
+	}
+
+	@Override
 	public void onDisable() {
+		PacketEventsRuntime.removeAllHolograms();
+		fr.black_eyes.lootchest.falleffect.FallingPackageEntity.removeAll();
+		if (lootChest != null) {
+			LootChestUtils.saveAllChests();
+		}
+		PacketEventsRuntime.shutdown();
 		super.onDisable();
-		hologramPlugin.onDisable();
-		LootChestUtils.saveAllChests();
 	}
     
     /**
@@ -84,7 +92,7 @@ public class Main extends SimpleJavaPlugin {
 	 * @return the version number
 	 */
 	public static int getCompleteVersion(){
-		String completeVer = Bukkit.getBukkitVersion().split("-")[0];
+		String completeVer = Bukkit.getBukkitVersion().split("[^0-9.]", 2)[0];
 		String sversion = completeVer.replace(".", "");
 		if(sversion.startsWith("18") || sversion.startsWith("19") || sversion.startsWith("17")){
 			//add a 0 between the first and second digit
@@ -101,17 +109,16 @@ public class Main extends SimpleJavaPlugin {
 		// we just have to remove the dots and parse string as integer
 		return Integer.parseInt(sversion);
 	}
+
+	public static boolean supportsBlockDataApi() {
+		return getCompleteVersion() >= 1130;
+	}
     
 	@Override
 	public void onEnable() {
 		setInstance(this);
-
-		if(hologramPlugin == null && getCompleteVersion() >= 1080){
-			hologramPlugin = new DecentHologramsPlugin();
-		}
-		if (getCompleteVersion() >= 1080){
-			hologramImpl = hologramPlugin.onEnable(this);
-		}
+		PacketEventsRuntime.enable();
+		PacketEventsRuntime.startHologramTracking(this);
 
 		lootChest = new HashMap<>();
 		useArmorStands = true;
@@ -195,6 +202,7 @@ public class Main extends SimpleJavaPlugin {
 	private void registerEvents(UiHandler uiHandler) {
 		PluginManager pluginManager = Bukkit.getPluginManager();
 		pluginManager.registerEvents(new DeleteListener(), this);
+		pluginManager.registerEvents(new PacketEventsNoticeListener(), this);
 		pluginManager.registerEvents(new UiListener(uiHandler), this);
 	}
 

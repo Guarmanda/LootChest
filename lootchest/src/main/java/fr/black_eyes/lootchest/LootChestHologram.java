@@ -1,20 +1,17 @@
 package fr.black_eyes.lootchest;
 
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import eu.decentsoftware.holograms.api.DHAPI;
-import eu.decentsoftware.holograms.api.holograms.Hologram;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 
-import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import fr.black_eyes.lootchest.falleffect.PacketEventsRuntime;
+import fr.black_eyes.lootchest.falleffect.PacketHologram;
 import fr.black_eyes.simpleJavaPlugin.Utils;
 import lombok.Getter;
 
@@ -97,23 +94,20 @@ public class LootChestHologram {
 
 
 
-	private Hologram hologram;
+	private PacketHologram hologram;
 
 	
 	/**
 	 * Kills the hologram
 	 */
 	public void remove() {
-		if(Main.getCompleteVersion()>=1080 && Main.configs.usehologram) {
-			if(runnable != null) {
-				runnable.cancel();
-				runnable = null;
-			}
-			if(hologram!=null) {
-				hologram.destroy();
-				hologram = null;
-			}
-
+		if(runnable != null) {
+			runnable.cancel();
+			runnable = null;
+		}
+		if(hologram != null) {
+			hologram.remove();
+			hologram = null;
 		}
 	}
 	
@@ -122,45 +116,28 @@ public class LootChestHologram {
 	 */
 	public void setText(String name) {
 		text = name;
-		if(Main.getCompleteVersion()<1080 || !Main.configs.usehologram) return;
-		if(!NULL_NAME.contains(name)) {
-			getHologram();
-			setLine(Utils.color(name));
-		}else {
+		if(!isAvailable()) return;
+		if(name == null || NULL_NAME.contains(name)) {
 			remove();
+			return;
 		}
+		updateDisplayedText(Utils.color(name));
 	}
 
-	/**
-	 * Manage hologram lines to display / change its name
-	 * @param text The text to display
-	 */
-	private void setLine(String text){
-		if(hologram.getPage(0).getLines().isEmpty()) {
-			DHAPI.addHologramLine(hologram, 0, text);
-		}
-		else{
-			hologram.getPage(0).getLine(0).setContent(text);
-			List<Player> players = new ArrayList<>(Bukkit.getServer().getOnlinePlayers());
-			hologram.getPage(0).getLine(0).update(true, players.toArray(new Player[0]));
-		}
+	private boolean isAvailable() {
+		return Main.getCompleteVersion() >= 1080 && Main.configs != null
+				&& Main.configs.usehologram;
 	}
 
-	private void createHologram() {
-		text = chest.getHolo();
-		hologram = DHAPI.createHologram(chest.getName(), location);
-
-	}
-
-	/**
-	 * @return The hologram
-	 */
-	private Hologram getHologram() {
-		if(hologram==null) {
-			createHologram();
+	private void updateDisplayedText(String displayedText) {
+		if (!PacketEventsRuntime.isAvailable()) {
+			return;
 		}
-		return hologram;
-	
+		if (hologram == null) {
+			hologram = PacketEventsRuntime.createHologram(location, displayedText);
+		} else {
+			hologram.update(location, displayedText);
+		}
 	}
 	
 	/**
@@ -169,35 +146,29 @@ public class LootChestHologram {
 	 */
 	private void startShowTime() {
 		runnable = new BukkitRunnable() {
-    		public void run() {
-    			Hologram holo = getHologram();
-    			long tempsActuel = (new Timestamp(System.currentTimeMillis())).getTime()/1000;
-    			long secondes = chest.getTime()*60;
-    			long tempsEnregistre = chest.getLastReset()/1000;
-    			secondes = secondes - (tempsActuel - tempsEnregistre);
-    			long secs = secondes%60;
-    			long mins = (secondes%3600)/60; 
-    			long hours = secondes/3600;
-    			String text = Main.configs.timerFormat;
-				if(text != null && Main.configs.timerHSep != null && Main.configs.timerMSep != null && Main.configs.timerSSep != null) {
-					if(hours <1) text = text.replace("%Hours", "").replace("%Hsep", "");
-					if(mins <1) text = text.replace("%Minutes", "").replace("%Msep", "");
-					text = text.replace("%Hours", hours+"").replace("%Hsep", Main.configs.timerHSep)
-							.replace("%Minutes", mins+"").replace("%Msep", Main.configs.timerMSep)
-							.replace("%Seconds", secs+"").replace("%Ssep", Main.configs.timerSSep)
-							.replace("%Hologram", getText());
-
-					if(holo ==null) {
-						runnable.cancel();
-					}else {
-						//replace with paragraph character
-						setLine(Utils.color(text));
-					}
+			public void run() {
+				long now = System.currentTimeMillis() / 1000;
+				long seconds = chest.getTime() * 60 - (now - chest.getLastReset() / 1000);
+				long secs = seconds % 60;
+				long mins = (seconds % 3600) / 60;
+				long hours = seconds / 3600;
+				String timerText = Main.configs.timerFormat;
+				if(timerText == null || Main.configs.timerHSep == null || Main.configs.timerMSep == null
+						|| Main.configs.timerSSep == null) {
+					return;
 				}
-    			if(secondes<=0) {
-    				runnable.cancel();
-    			}
-	    	}
+				if(hours < 1) timerText = timerText.replace("%Hours", "").replace("%Hsep", "");
+				if(mins < 1) timerText = timerText.replace("%Minutes", "").replace("%Msep", "");
+				timerText = timerText.replace("%Hours", hours + "").replace("%Hsep", Main.configs.timerHSep)
+						.replace("%Minutes", mins + "").replace("%Msep", Main.configs.timerMSep)
+						.replace("%Seconds", secs + "").replace("%Ssep", Main.configs.timerSSep)
+						.replace("%Hologram", getText());
+				updateDisplayedText(Utils.color(timerText));
+				if(seconds <= 0) {
+					runnable.cancel();
+					runnable = null;
+				}
+			}
 	    };
 	    runnable.runTaskTimer(Main.getInstance(), 0, 20);
 	}

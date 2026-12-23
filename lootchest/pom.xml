@@ -10,6 +10,7 @@
     </parent>
     <properties>
         <local.repo.path>${project.parent.basedir}/requirements/local-repo</local.repo.path>
+        <packetevents.version>2.15.1</packetevents.version>
     </properties>
 
     <artifactId>lootchest</artifactId>
@@ -31,6 +32,14 @@
                 </includes>
                 <filtering>true</filtering>
             </resource>
+            <resource>
+                <directory>${project.basedir}/..</directory>
+                <targetPath>META-INF/licenses</targetPath>
+                <includes>
+                    <include>LICENSE</include>
+                </includes>
+                <filtering>false</filtering>
+            </resource>
         </resources>
         <plugins>
             <plugin>
@@ -46,10 +55,6 @@
                         <configuration>
                             <relocations>
                                 <relocation>
-                                    <pattern>eu.decentsoftware.holograms</pattern>
-                                    <shadedPattern>fr.black_eyes.holograms</shadedPattern>
-                                </relocation>
-                                <relocation>
                                     <pattern>fr.black_eyes.simpleJavaPlugin</pattern>
                                     <shadedPattern>fr.black_eyes.lootchest.simpleJavaPlugin</shadedPattern>
                                 </relocation>
@@ -62,6 +67,25 @@
                 <artifactId>maven-antrun-plugin</artifactId>
                 <version>1.8</version>
                 <executions>
+                    <execution>
+                        <id>download-packetevents</id>
+                        <phase>process-resources</phase>
+                        <configuration>
+                            <target>
+                                <mkdir dir="${project.build.directory}/packetevents-cache" />
+                                <get src="https://github.com/retrooper/packetevents/releases/download/v${packetevents.version}/packetevents-spigot-${packetevents.version}.jar"
+                                     dest="${project.build.directory}/packetevents-cache/packetevents-spigot-${packetevents.version}.jar"
+                                     usetimestamp="true" />
+                                <delete dir="${project.build.outputDirectory}/META-INF/lootchest-libraries" />
+                                <mkdir dir="${project.build.outputDirectory}/META-INF/lootchest-libraries" />
+                                <copy file="${project.build.directory}/packetevents-cache/packetevents-spigot-${packetevents.version}.jar"
+                                      tofile="${project.build.outputDirectory}/META-INF/lootchest-libraries/packetevents-spigot-${packetevents.version}.jar" />
+                            </target>
+                        </configuration>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                    </execution>
                     <execution>
                         <id>copy-and-rename-resource</id>
                         <phase>install</phase>
@@ -90,6 +114,14 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
+                <configuration>
+                    <argLine>-Xshare:off "-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</argLine>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
    <repositories>
@@ -105,17 +137,17 @@
             <id>papermc</id>
             <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
-       <repository>
-           <id>github-decentholograms</id>
-           <url>https://maven.pkg.github.com/Guarmanda/DecentHolograms</url>
-       </repository>
+        <repository>
+            <id>codemc-releases</id>
+            <url>https://repo.codemc.io/repository/maven-releases/</url>
+        </repository>
         <repository>
             <id>jitpack.io</id>
             <url>https://jitpack.io</url>
         </repository>
         <repository>
             <id>local-repo</id>
-            <url>file:///mnt/data2/Games/minecraft/LootChest/requirements/local-repo</url>
+            <url>file://${project.basedir}/../requirements/local-repo</url>
         </repository>
         <repository>
             <id>dmulloy2-repo</id>
@@ -132,7 +164,7 @@
         <dependency>
             <groupId>net.kyori</groupId>
             <artifactId>adventure-api</artifactId>
-            <version>4.17.0</version>
+            <version>4.26.1</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -176,7 +208,7 @@
   
         <dependency>
             <groupId>com.github.TechFortress</groupId>
-            <artifactId>GriefPrevention</artifactId>
+            <artifactId>griefprevention</artifactId>
             <version>16.11.6</version>
             <scope>provided</scope>
         </dependency>
@@ -240,61 +272,10 @@
             <version>0.7</version>
         </dependency>
         <dependency>
-            <groupId>com.github.Guarmanda</groupId>
-            <artifactId>DecentHolograms</artifactId>
-            <version>2.9.10</version>
-        </dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_8_3</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_8_8</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_9_2</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_9_4</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_10_2</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_11</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_11_2</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_12</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_12_1</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_12_2</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_13</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_13_1</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_13_2</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_14</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_14_2</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_14_3</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_14_4</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_16_5</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_17</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_17_1</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_18</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_18_1</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_18_2</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_19_1</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_19_2</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_19_3</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_19_4</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_20</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_20_1</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_20_2</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_20_3</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_20_4</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_20_5</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_20_6</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_21</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_21_1</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_21_3</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_21_4</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_21_5</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_21_6</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_21_7</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_21_8</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_21_9</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_21_10</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_1_21_11</artifactId><version>${revision}</version></dependency>
-        <dependency><groupId>fr.black_eyes.lootchest</groupId><artifactId>v_26_1</artifactId><version>${revision}</version></dependency>
-
-        <dependency>
-            <groupId>fr.black_eyes.lootchest</groupId>
-            <artifactId>fall_effect_interface</artifactId>
-            <version>${revision}</version>
+            <groupId>com.github.retrooper</groupId>
+            <artifactId>packetevents-spigot</artifactId>
+            <version>${packetevents.version}</version>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 </project>

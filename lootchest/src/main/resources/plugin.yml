@@ -3,7 +3,7 @@ main: ${project.groupId}.Main
 version: ${project.version}
 author: Black_Eyes
 api-version: 1.13
-softdepend: [MultiWorld, Multiverse-Core, FabledSkyBlock, MultiverseCore, GriefPrevention, Residence, WorldGuard, Factions, FactionsX, Towny, Lootin]
+softdepend: [packetevents, MultiWorld, Multiverse-Core, FabledSkyBlock, MultiverseCore, GriefPrevention, Residence, WorldGuard, Factions, FactionsX, Towny, Lootin]
 description: >
              ${project.description}
 commands:

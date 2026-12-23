@@ -34,7 +34,7 @@ public class ReloadCommand extends SubCommand {
 		configFiles.reloadConfig();
 		Main.setConfigs(Config.getInstance(configFiles.getConfig()));
 		main.getPart().clear();
-		if (!Bukkit.getVersion().contains("1.7")) {
+		if (Main.getCompleteVersion() >= 1080) {
 			Main.getInstance().getLootChest().values().forEach(chest -> chest.getHologram().remove());
 		}
 		Main.getInstance().getLootChest().clear();

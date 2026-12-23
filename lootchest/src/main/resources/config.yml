@@ -49,7 +49,7 @@ Prevent_Chest_Spawn_In_Protected_Places: false
 RemoveChestAfterFirstOpening: false
     #Holograms doesn't act the same depending on server version, so here you can configure their height compared to the chest's height. 
     #YOU CAN PUT A NEGATIVE NUMBER if the hologram is too high!
-Hologram_distance_to_chest: 1
+Hologram_distance_to_chest: 0.5
     #It was reported that placing hoppers under loot chests allows to do infinite farming, because they can respawn at same place if u want^^ 
 PreventHopperPlacingUnderLootChest: true
     #Someone asked for this^^

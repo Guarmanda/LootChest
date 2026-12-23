@@ -284,7 +284,7 @@ public class Lootchest {
 		lastReset =  new Timestamp(System.currentTimeMillis()).getTime();
 	   	particle =  Particle.valueOf(Main.configs.partDefaultParticle);
 	   	radius = 0;
-	   	world = LootChestUtils.getWorldName(chest.getWorld());
+	   	world = chest.getWorld().getName();
 		((InventoryHolder) chest.getLocation().getBlock().getState()).getInventory().clear();
 		chest.getLocation().getBlock().setType(Material.AIR);
 		protectionTime = Main.configs.defaultRespawnProtection;
@@ -427,22 +427,21 @@ public class Lootchest {
 
 		// set the direction of the chest
 		try {
-            if(!block.getType().toString().contains("SHULKER_BOX")) {
-                if (Main.getCompleteVersion() >= 1110) {
-                    org.bukkit.block.data.BlockData data;
-                    data = block.getBlockData();
-                    ((org.bukkit.block.data.Directional) data).setFacing(BlockFace.valueOf(direction));
-                    BlockState state = block.getState();
-                    state.setBlockData(data);
-                    state.update();
-                } else {
-                    org.bukkit.material.MaterialData data = block.getState().getData();
-                    ((org.bukkit.material.DirectionalContainer) data).setFacingDirection(BlockFace.valueOf(direction));
-                    BlockState state = block.getState();
-                    state.setData(data);
-                    state.update();
-                }
-            }
+			if(!block.getType().toString().contains("SHULKER_BOX")) {
+				if (Main.supportsBlockDataApi()) {
+					org.bukkit.block.data.BlockData data = block.getBlockData();
+					((org.bukkit.block.data.Directional) data).setFacing(BlockFace.valueOf(direction));
+					BlockState state = block.getState();
+					state.setBlockData(data);
+					state.update();
+				} else {
+					org.bukkit.material.MaterialData data = block.getState().getData();
+					((org.bukkit.material.DirectionalContainer) data).setFacingDirection(BlockFace.valueOf(direction));
+					BlockState state = block.getState();
+					state.setData(data);
+					state.update();
+				}
+			}
 		}catch(Exception e){
 			Utils.logInfo("&eError while setting the direction of the chest " + getName() + "; This will not prevent the plugin to work, but if you manage to reproduce it, tell me, so I can fix it.");
 		}

@@ -20,8 +20,8 @@ public final class FastReflection {
             ( Bukkit.getServer().getClass().getSimpleName().equals("CraftServer")
             ? Bukkit.getServer().getClass().getPackage().getName().substring(OBC_PACKAGE.length() + 1)
             : "unknown")
-    // now for new ones:
-        : eu.decentsoftware.holograms.api.utils.reflect.Version.getCurrentVersion().name();
+    // Modern versions no longer expose a stable versioned CraftBukkit package.
+        : "unknown";
 
     private FastReflection() {
         throw new UnsupportedOperationException();

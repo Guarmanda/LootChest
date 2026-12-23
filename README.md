@@ -5,16 +5,16 @@
 mvn clean install
 ```
 
-### How do I update the plugin at each minecraft version?
+### Packet effects and holograms
 
-- I first update this fork with main official branch of decenholograms: https://github.com/Guarmanda/DecentHolograms
-- then, in fall_effect folder, I create a copy of the latest version of FallEffect class, and I adapt it to the new version (most of the time, nothing changes, or only one thing)
-You can watch this commit for example (only the 4 first files): https://github.com/Guarmanda/LootChest/commit/b421f9f61d75d8f4f2fd21ccecca0a21a83e474c
+PacketEvents is bundled with LootChest and is used for holograms and the packet fall effect. LootChest embeds PacketEvents JAR, but if PacketEvents is already installed on the server, LootChest reuses that installation.
+
+Holograms and the visible armor stand/block of the fall effect use packets only. PacketEvents is licensed under GPL-3.0; the license text is included in the LootChest JAR at `META-INF/licenses/LICENSE`, and PacketEvents source is available from the [PacketEvents project](https://github.com/retrooper/packetevents).
 
 
 <dl class="customResourceFieldmc_versions">
 <dt>Tested Minecraft Versions:</dt>
-<dd>1.7 - 1.21.X</dd>
+<dd>1.7 - 26.4</dd>
 </dl>
 <dl class="customResourceFieldlanguages">
 <dt>Languages Supported:</dt>
@@ -34,7 +34,7 @@ You can watch this commit for example (only the 4 first files): https://github.c
 - BungeeCord messages on chest respawn/take<br />
 - Timer on chest&#039;s hologram (can be disabled)<br />
 - Give a chest content to a player (it allow you to create a kind of kit, since essentials kits doesn&#039;t store nbt tags)<br />
-- 1.7 to 1.21.1 support (No holograms in 1.7)</span><br />
+- 1.7 to 26.4 support (No holograms and fall effect in 1.7)</span><br />
 - Menu to create or edit everything<br />
 - Editable inventory for each chest<br />
 - Editable item chance for each item in each chest (default: 100% (editable))<br />
