@@ -12,7 +12,7 @@
         <release>8</release>
         <source>8</source>
         <target>8</target>
-        <revision>2.5.9</revision>
+        <revision>2.6.0</revision>
         <paperVersion>1.21.7</paperVersion>
         <local.repo.path>file://${project.basedir}/requirements/local-repo</local.repo.path>
         <packetevents.version>2.15.1</packetevents.version>

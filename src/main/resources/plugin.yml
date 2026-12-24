@@ -1,4 +1,4 @@
-name: ${project.parent.name}
+name: ${project.name}
 main: ${project.groupId}.Main
 version: ${project.version}
 author: Black_Eyes
